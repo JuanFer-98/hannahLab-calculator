@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Calculadora ROI · Hannah Lab</title>
+<meta name="description" content="Descubre el costo real del trabajo manual en tu empresa y visualiza cuánto ahorrarías con automatización o un ERP como Odoo." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #C8FF00;
+    --black: #1A1A1A;
+    --dark: #333333;
+    --mid: #666666;
+    --light: #F5F5F5;
+    --white: #FFFFFF;
+    --red: #CC0000;
+    --border: #E0E0E0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    overflow-x: hidden;
+    width: 100%;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--white);
+    color: var(--black);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .mono { font-family: 'Space Mono', monospace; }
+
+  /* HEADER */
+  header.top {
+    background: var(--black);
+    color: var(--white);
+    padding: 32px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  header.top .logo {
+    display: flex;
+    align-items: center;
+  }
+  header.top .logo img {
+    height: 110px;
+    width: auto;
+    display: block;
+  }
+  header.top .right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  header.top .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--mid);
+  }
+  .help-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--white);
+    border: 1px solid #333;
+    padding: 8px 14px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .help-btn:hover {
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .help-btn .dot {
+    width: 6px;
+    height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .green-bar { height: 4px; background: var(--green); }
+
+  /* HERO */
+  .hero {
+    padding: 80px 40px 48px;
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: left;
+  }
+  .hero .eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    color: var(--black);
+    margin-bottom: 20px;
+    max-width: 900px;
+  }
+  .hero p {
+    font-size: 18px;
+    color: var(--dark);
+    max-width: 720px;
+  }
+
+  /* LAYOUT */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px 80px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  /* CARD / PANEL */
+  .panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px;
+  }
+  .panel-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 20px;
+  }
+
+  /* PROCESS */
+  .process {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 22px;
+    margin-bottom: 20px;
+    background: var(--white);
+    position: relative;
+    transition: border-color 0.2s ease;
+  }
+  .process:hover { border-color: var(--dark); }
+
+  .process-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .process-header .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--mid);
+  }
+
+  .role {
+    background: var(--light);
+    border-radius: 4px;
+    padding: 18px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .role-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .role-header .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--mid);
+  }
+
+  /* INPUT */
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--dark);
+    margin-bottom: 6px;
+  }
+  input[type="text"],
+  input[type="number"] {
+    width: 100%;
+    padding: 11px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--black);
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  input[type="text"]:focus,
+  input[type="number"]:focus {
+    border-color: var(--black);
+  }
+  input::placeholder { color: #aaa; }
+
+  /* Remove number input spinners */
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none; margin: 0;
+  }
+  input[type=number] { -moz-appearance: textfield; }
+
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .field-row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+  .field-row-4 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 12px;
+  }
+  /* 2×2 grid for role numeric fields — keeps fields legible in narrow panel */
+  .field-row-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+    row-gap: 16px;
+  }
+  .field-row-2x2 .field { margin-bottom: 0; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.15s ease;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .btn:active { transform: translateY(1px); }
+
+  .btn-primary {
+    background: var(--green);
+    color: var(--black);
+  }
+  .btn-primary:hover { background: #b8ee00; }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--black);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { border-color: var(--black); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--dark);
+    border: 1px dashed var(--border);
+    width: 100%;
+    padding: 14px;
+  }
+  .btn-ghost:hover {
+    border-color: var(--black);
+    color: var(--black);
+    background: var(--light);
+  }
+
+  .btn-remove {
+    background: transparent;
+    border: none;
+    color: var(--mid);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 8px;
+    line-height: 1;
+    border-radius: 3px;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+  .btn-remove:hover { color: var(--red); background: var(--light); }
+
+  .add-role-btn {
+    margin-top: 4px;
+    font-size: 12px;
+    padding: 10px;
+    background: transparent;
+    color: var(--dark);
+    border: 1px dashed var(--border);
+    border-radius: 3px;
+    width: 100%;
+    cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: all 0.15s ease;
+  }
+  .add-role-btn:hover {
+    border-color: var(--black);
+    color: var(--black);
+  }
+
+  /* RESULTS */
+  .results {
+    position: sticky;
+    top: 24px;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--black);
+    color: var(--white);
+    border-radius: 4px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card.highlight {
+    background: var(--green);
+    color: var(--black);
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--green);
+  }
+  .stat-card.highlight::before { background: var(--black); }
+
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 10px;
+  }
+  .stat-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    word-break: break-word;
+    transition: opacity 0.2s ease;
+  }
+  .stat-value.updating {
+    animation: pulse 0.35s ease;
+  }
+  .stat-sub {
+    font-size: 12px;
+    opacity: 0.7;
+    margin-top: 6px;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+
+  /* TABLE */
+  .breakdown {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .breakdown-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--mid);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  table th {
+    text-align: left;
+    padding: 12px 22px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--mid);
+    background: var(--light);
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+  table td {
+    padding: 14px 22px;
+    font-size: 14px;
+    color: var(--dark);
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  table tr:last-child td { border-bottom: none; }
+  table .num {
+    font-family: 'Space Mono', monospace;
+    text-align: right;
+    color: var(--black);
+    font-weight: 700;
+  }
+  table .empty {
+    text-align: center;
+    color: var(--mid);
+    padding: 24px;
+    font-size: 14px;
+  }
+
+  /* INSIGHT */
+  .insight {
+    background: var(--light);
+    border-left: 4px solid var(--green);
+    padding: 24px 28px;
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 24px;
+  }
+  .insight .eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 10px;
+  }
+  .insight p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--dark);
+  }
+  .insight p strong {
+    color: var(--black);
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+  }
+
+  /* CTA */
+  .cta {
+    background: var(--black);
+    color: var(--white);
+    padding: 80px 40px;
+    margin-top: 20px;
+  }
+  .cta-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+  .cta .eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 16px;
+  }
+  .cta h2 {
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+    margin-bottom: 16px;
+  }
+  .cta p {
+    font-size: 17px;
+    color: #bbb;
+    line-height: 1.6;
+    max-width: 500px;
+  }
+  .cta-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .cta .btn-primary {
+    font-size: 14px;
+    padding: 18px 28px;
+  }
+  .cta-note {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--mid);
+    letter-spacing: 0.5px;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--black);
+    color: var(--mid);
+    padding: 24px 40px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    text-align: center;
+    border-top: 1px solid #2a2a2a;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 960px) {
+    .grid { grid-template-columns: 1fr; }
+    .results { position: static; }
+    .cta-inner { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    header.top { padding: 16px 20px; }
+    header.top .tag { display: none; }
+    header.top .logo img { height: 70px; }
+    .help-btn { padding: 7px 10px; font-size: 10px; }
+    .hero { padding: 48px 20px 32px; }
+    .container { padding: 0 20px 60px; }
+    .cta { padding: 56px 20px; }
+    footer { padding: 20px; }
+    .field-row, .field-row-3 { grid-template-columns: 1fr; }
+    .field-row-4 { grid-template-columns: 1fr 1fr; }
+    .field-row-5 { grid-template-columns: 1fr 1fr; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .panel { padding: 20px; }
+    .process { padding: 16px; }
+    .role { padding: 14px; }
+    .stat-value { font-size: 20px; }
+    .tutorial-tooltip {
+      width: calc(100vw - 32px) !important;
+      max-width: calc(100vw - 32px) !important;
+      left: 16px !important;
+      right: 16px !important;
+    }
+    .tutorial-btn { padding: 8px 12px; font-size: 10px; }
+    .tutorial-skip { font-size: 10px; }
+  }
+
+  /* TUTORIAL */
+  .tutorial-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 998;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .tutorial-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .tutorial-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 10, 10, 0.72);
+  }
+  .tutorial-spotlight {
+    position: absolute;
+    border: 2px solid var(--green);
+    border-radius: 6px;
+    box-shadow:
+      0 0 0 4px rgba(200, 255, 0, 0.18),
+      0 0 0 9999px rgba(10, 10, 10, 0.72);
+    transition: top 0.35s cubic-bezier(0.22, 0.61, 0.36, 1), left 0.35s cubic-bezier(0.22, 0.61, 0.36, 1), width 0.35s cubic-bezier(0.22, 0.61, 0.36, 1), height 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+    pointer-events: none;
+  }
+  .tutorial-tooltip {
+    position: absolute;
+    background: var(--black);
+    color: var(--white);
+    border: 1px solid #2a2a2a;
+    border-radius: 6px;
+    padding: 22px 24px;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    transition: all 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+    z-index: 999;
+  }
+  .tutorial-tooltip::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--green);
+    border-radius: 6px 0 0 6px;
+  }
+  .tutorial-step-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tutorial-step-label .counter {
+    color: var(--mid);
+  }
+  .tutorial-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .tutorial-body {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #ccc;
+    margin-bottom: 18px;
+  }
+  .tutorial-body strong { color: var(--white); font-weight: 600; }
+  .tutorial-body ul {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0 0;
+  }
+  .tutorial-body li {
+    position: relative;
+    padding: 6px 0 6px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    border-top: 1px solid #222;
+  }
+  .tutorial-body li:first-child { border-top: none; }
+  .tutorial-body li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 13px;
+    width: 5px; height: 5px;
+    background: var(--green);
+    border-radius: 50%;
+  }
+  .tutorial-body .intro-list li strong { display: block; margin-bottom: 2px; }
+  .tutorial-progress {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+  .tutorial-progress .dot {
+    flex: 1;
+    height: 3px;
+    background: #2a2a2a;
+    border-radius: 2px;
+    transition: background 0.25s ease;
+  }
+  .tutorial-progress .dot.active { background: var(--green); }
+  .tutorial-progress .dot.done { background: var(--green); opacity: 0.5; }
+  .tutorial-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .tutorial-skip {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--mid);
+    border: none;
+    padding: 8px 4px;
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+  .tutorial-skip:hover { color: var(--white); }
+  .tutorial-nav {
+    display: flex;
+    gap: 8px;
+  }
+  .tutorial-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 10px 16px;
+    border-radius: 3px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s ease;
+  }
+  .tutorial-btn.prev {
+    background: transparent;
+    color: var(--white);
+    border: 1px solid #333;
+  }
+  .tutorial-btn.prev:hover { border-color: var(--white); }
+  .tutorial-btn.prev:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  .tutorial-btn.next {
+    background: var(--green);
+    color: var(--black);
+  }
+  .tutorial-btn.next:hover { background: #b8ee00; }
+
+  @keyframes tooltipIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo">
+    <img src="logo.png" alt="Hannah Lab" />
+  </div>
+  <div class="right">
+    <button type="button" class="help-btn" id="open-tutorial" aria-label="Abrir tutorial">
+      <span class="dot"></span>
+      ¿Cómo usar?
+    </button>
+    <div class="tag">hannahlab.com</div>
+  </div>
+</header>
+<div class="green-bar"></div>
+
+<section class="hero">
+  <div class="eyebrow">CALCULADORA ROI · AUTOMATIZACIÓN</div>
+  <h1>¿Cuánto le cuesta a tu empresa el trabajo manual?</h1>
+  <p>Descubre el costo real de tus procesos manuales y visualiza visualiza el ahorro que obtendrias como partner de Hannah Lab.</p>
+</section>
+
+<main class="container">
+  <div class="grid">
+
+    <!-- LEFT: INPUTS -->
+    <section class="panel">
+      <div class="panel-title">Agregar Proceso Manual</div>
+      <div id="processes-list"></div>
+      <button type="button" class="btn-ghost mono" id="add-process">
+        + Agregar otro proceso
+      </button>
+    </section>
+
+    <!-- RIGHT: RESULTS -->
+    <aside class="results">
+      <div class="panel-title" style="padding-left: 4px;">Resultados en tiempo real</div>
+
+      <div class="summary-grid">
+        <div class="stat-card">
+          <div class="stat-label">Costo mensual oculto</div>
+          <div class="stat-value" id="stat-monthly">S/ --</div>
+          <div class="stat-sub">por mes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Costo anual perdido</div>
+          <div class="stat-value" id="stat-yearly">S/ --</div>
+          <div class="stat-sub">al año</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Equivalente en sueldos</div>
+          <div class="stat-value" id="stat-salaries">--</div>
+          <div class="stat-sub">sueldos mensuales</div>
+        </div>
+        <div class="stat-card highlight">
+          <div class="stat-label">Con automatización ahorras</div>
+          <div class="stat-value" id="stat-savings">S/ --</div>
+          <div class="stat-sub">estimado al año · asumiendo 70% de eficiencia</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">% jornada en tareas manuales</div>
+          <div class="stat-value" id="stat-dedicacion">--%</div>
+          <div class="stat-sub">del tiempo productivo</div>
+        </div>
+      </div>
+
+      <div class="breakdown">
+        <div class="breakdown-header">Desglose por proceso</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Proceso</th>
+              <th>Empleados</th>
+              <th>Hrs/proy.</th>
+              <th>% Dedicac.</th>
+              <th class="num">Mensual</th>
+              <th class="num">Anual</th>
+            </tr>
+          </thead>
+          <tbody id="breakdown-body">
+            <tr><td colspan="6" class="empty">Agrega un proceso para ver el desglose</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="insight">
+        <div class="eyebrow">Insight</div>
+        <p id="insight-text">Completa los datos de tus procesos manuales y te mostramos, en tiempo real, cuánto dinero está perdiendo tu empresa sin que aparezca en ninguna factura.</p>
+      </div>
+    </aside>
+
+  </div>
+</main>
+
+<section class="cta">
+  <div class="cta-inner">
+    <div>
+      <div class="eyebrow">Siguiente paso</div>
+      <h2>¿Listo para redirigir ese dinero?</h2>
+      <p>En Hannah Lab convertimos ese costo invisible en una implementación que se paga sola.</p>
+    </div>
+    <div class="cta-actions">
+      <a id="cta-button" class="btn btn-primary" href="https://wa.me/51925223153?text=Hola,%20quiero%20saber%20cómo%20reducir%20mis%20costos%20operativos%20con%20automatización" target="_blank" rel="noopener">
+        Hablar con un especialista →
+      </a>
+      <div class="cta-note">Respuesta en menos de 24h · WhatsApp directo</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 Hannah Lab · hannahlab.com · Todos los derechos reservados
+</footer>
+
+<!-- TUTORIAL -->
+<div class="tutorial-overlay" id="tutorial-overlay" aria-hidden="true">
+  <div class="tutorial-mask" id="tutorial-mask"></div>
+  <div class="tutorial-spotlight" id="tutorial-spotlight"></div>
+  <div class="tutorial-tooltip" id="tutorial-tooltip" role="dialog" aria-live="polite">
+    <div class="tutorial-step-label">
+      <span class="label-text">Tutorial</span>
+      <span class="counter" id="tutorial-counter">1 / 4</span>
+    </div>
+    <div class="tutorial-title" id="tutorial-title"></div>
+    <div class="tutorial-body" id="tutorial-body"></div>
+    <div class="tutorial-progress" id="tutorial-progress"></div>
+    <div class="tutorial-actions">
+      <button type="button" class="tutorial-skip" id="tutorial-skip">Saltar tutorial</button>
+      <div class="tutorial-nav">
+        <button type="button" class="tutorial-btn prev" id="tutorial-prev">← Atrás</button>
+        <button type="button" class="tutorial-btn next" id="tutorial-next">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const AUTOMATION_EFFICIENCY = 0.70;
+
+  const state = {
+    processes: []
+  };
+
+  let pid = 0;
+  let rid = 0;
+
+  const fmtSoles = (n) => {
+    if (!isFinite(n) || n < 0) return 'S/ --';
+    return 'S/ ' + n.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+
+  const fmtNum = (n, digits = 0) => {
+    if (!isFinite(n) || n < 0) return '--';
+    return n.toLocaleString('es-PE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  };
+
+  function newRole() {
+    return {
+      id: ++rid,
+      tipo: '',
+      cantidad: '',
+      sueldo: '',
+      horas: '',        // Horas por proyecto (horas dedicadas a este proceso al mes)
+      horasMes: ''      // Horas trabajadas al mes (jornada mensual: 160h, 192h, etc.)
+    };
+  }
+
+  function newProcess() {
+    return {
+      id: ++pid,
+      nombre: '',
+      roles: [newRole()]
+    };
+  }
+
+  function roleCost(role) {
+    const sueldo    = parseFloat(role.sueldo)    || 0;
+    const horas     = parseFloat(role.horas)     || 0;   // horas por proyecto
+    const cantidad  = parseFloat(role.cantidad)  || 0;
+    const horasMes  = parseFloat(role.horasMes)  || 160; // jornada mensual del empleado
+    if (sueldo <= 0 || horasMes <= 0) return 0;
+    const costoHora = sueldo / horasMes;
+    return costoHora * horas * cantidad;
+  }
+
+  function processCost(proc) {
+    return proc.roles.reduce((sum, r) => sum + roleCost(r), 0);
+  }
+
+  function processHours(proc) {
+    return proc.roles.reduce((sum, r) => {
+      const horas    = parseFloat(r.horas)    || 0;
+      const cantidad = parseFloat(r.cantidad) || 0;
+      return sum + horas * cantidad;
+    }, 0);
+  }
+
+  function processEmployees(proc) {
+    return proc.roles.reduce((sum, r) => sum + (parseFloat(r.cantidad) || 0), 0);
+  }
+
+  function averageSalary() {
+    let totalCost = 0, totalEmpleados = 0;
+    state.processes.forEach(p => p.roles.forEach(r => {
+      const s = parseFloat(r.sueldo)   || 0;
+      const c = parseFloat(r.cantidad) || 0;
+      if (s > 0 && c > 0) {
+        totalCost      += s * c;
+        totalEmpleados += c;
+      }
+    }));
+    return totalEmpleados > 0 ? totalCost / totalEmpleados : 0;
+  }
+
+  function avgDedicacion() {
+    let totalHorasTarea = 0, totalJornada = 0;
+    state.processes.forEach(p => p.roles.forEach(r => {
+      const horas    = parseFloat(r.horas)    || 0;
+      const cantidad = parseFloat(r.cantidad) || 0;
+      const horasMes = parseFloat(r.horasMes) || 160;
+      if (horas > 0 && cantidad > 0) {
+        totalHorasTarea += horas    * cantidad;
+        totalJornada    += horasMes * cantidad;
+      }
+    }));
+    return totalJornada > 0 ? (totalHorasTarea / totalJornada) * 100 : 0;
+  }
+
+  function procesoDedicacion(proc) {
+    let totalHorasTarea = 0, totalJornada = 0;
+    proc.roles.forEach(r => {
+      const horas    = parseFloat(r.horas)    || 0;
+      const cantidad = parseFloat(r.cantidad) || 0;
+      const horasMes = parseFloat(r.horasMes) || 160;
+      if (horas > 0 && cantidad > 0) {
+        totalHorasTarea += horas    * cantidad;
+        totalJornada    += horasMes * cantidad;
+      }
+    });
+    if (totalJornada <= 0) return '--';
+    return fmtNum((totalHorasTarea / totalJornada) * 100, 1) + '%';
+  }
+
+  // ----- RENDER INPUT SIDE -----
+  const processesList = document.getElementById('processes-list');
+
+  function renderProcesses() {
+    processesList.innerHTML = '';
+    state.processes.forEach((proc, pIdx) => {
+      const procEl = document.createElement('div');
+      procEl.className = 'process';
+      procEl.innerHTML = `
+        <div class="process-header">
+          <span class="label">Proceso ${pIdx + 1}</span>
+          ${state.processes.length > 1 ? `<button type="button" class="btn-remove" data-remove-process="${proc.id}" aria-label="Eliminar proceso">×</button>` : ''}
+        </div>
+        <div class="field">
+          <label>Nombre del proceso</label>
+          <input type="text" data-field="nombre" data-pid="${proc.id}" value="${escapeAttr(proc.nombre)}" placeholder="Ej. Generación de informes mensuales" />
+        </div>
+        <div class="roles-wrap" id="roles-${proc.id}"></div>
+        <button type="button" class="add-role-btn" data-add-role="${proc.id}">
+          + Agregar otro empleado / rol
+        </button>
+      `;
+      processesList.appendChild(procEl);
+
+      const rolesWrap = procEl.querySelector(`#roles-${proc.id}`);
+      proc.roles.forEach((role, rIdx) => {
+        const roleEl = document.createElement('div');
+        roleEl.className = 'role';
+        roleEl.innerHTML = `
+          <div class="role-header">
+            <span class="label">Rol ${rIdx + 1}</span>
+            ${proc.roles.length > 1 ? `<button type="button" class="btn-remove" data-remove-role="${proc.id}:${role.id}" aria-label="Eliminar rol">×</button>` : ''}
+          </div>
+          <div class="field">
+            <label>Tipo de empleado</label>
+            <input type="text" data-field="tipo" data-pid="${proc.id}" data-rid="${role.id}" value="${escapeAttr(role.tipo)}" placeholder="Ej. Jefe de área, Asistente, Auxiliar" />
+          </div>
+          <div class="field-row-2x2">
+            <div class="field">
+              <label>Cantidad</label>
+              <input type="number" min="0" step="1" data-field="cantidad" data-pid="${proc.id}" data-rid="${role.id}" value="${escapeAttr(role.cantidad)}" placeholder="1" />
+            </div>
+            <div class="field">
+              <label>Sueldo mensual (S/)</label>
+              <input type="number" min="0" step="100" data-field="sueldo" data-pid="${proc.id}" data-rid="${role.id}" value="${escapeAttr(role.sueldo)}" placeholder="3500" />
+            </div>
+            <div class="field">
+              <label>Horas trabajadas</label>
+              <input type="number" min="0" step="1" data-field="horasMes" data-pid="${proc.id}" data-rid="${role.id}" value="${escapeAttr(role.horasMes)}" placeholder="160" />
+              <small style="color:#999;font-size:11px;font-family:'Space Mono',monospace;">horas al mes · 160 = 40HH · 192 = 48HH</small>
+            </div>
+            <div class="field">
+              <label>Horas por proyecto</label>
+              <input type="number" min="0" step="1" data-field="horas" data-pid="${proc.id}" data-rid="${role.id}" value="${escapeAttr(role.horas)}" placeholder="20" />
+              <small style="color:#999;font-size:11px;font-family:'Space Mono',monospace;">horas dedicadas a este proceso</small>
+            </div>
+          </div>
+        `;
+        rolesWrap.appendChild(roleEl);
+      });
+    });
+  }
+
+  function escapeAttr(s) {
+    return String(s ?? '').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+
+  // ----- RENDER RESULTS -----
+  const statMonthly   = document.getElementById('stat-monthly');
+  const statYearly    = document.getElementById('stat-yearly');
+  const statSalaries  = document.getElementById('stat-salaries');
+  const statSavings   = document.getElementById('stat-savings');
+  const statDedicacion = document.getElementById('stat-dedicacion');
+  const breakdownBody = document.getElementById('breakdown-body');
+  const insightText   = document.getElementById('insight-text');
+
+  function pulseIfChanged(el, newText) {
+    if (el.textContent !== newText) {
+      el.textContent = newText;
+      el.classList.remove('updating');
+      void el.offsetWidth;
+      el.classList.add('updating');
+    }
+  }
+
+  function renderResults() {
+    const totalMonthly  = state.processes.reduce((sum, p) => sum + processCost(p), 0);
+    const totalYearly   = totalMonthly * 12;
+    const totalHours    = state.processes.reduce((sum, p) => sum + processHours(p), 0);
+    const avgSalary     = averageSalary();
+    const salariesEquivalent = avgSalary > 0 ? totalMonthly / avgSalary : 0;
+    const annualSavings = totalYearly * AUTOMATION_EFFICIENCY;
+    const dedicacion    = avgDedicacion();
+
+    pulseIfChanged(statMonthly,    fmtSoles(totalMonthly));
+    pulseIfChanged(statYearly,     fmtSoles(totalYearly));
+    pulseIfChanged(statSalaries,   salariesEquivalent > 0 ? fmtNum(salariesEquivalent, 1) : '--');
+    pulseIfChanged(statSavings,    fmtSoles(annualSavings));
+    pulseIfChanged(statDedicacion, dedicacion > 0 ? fmtNum(dedicacion, 1) + '%' : '--%');
+
+    // Breakdown table
+    const rows = state.processes
+      .map((p, idx) => {
+        const monthly   = processCost(p);
+        if (monthly <= 0 && !p.nombre) return null;
+        const hours     = processHours(p);
+        const employees = processEmployees(p);
+        const name      = p.nombre || `Proceso ${idx + 1}`;
+        return `<tr>
+          <td>${escapeAttr(name)}</td>
+          <td>${fmtNum(employees, 0)}</td>
+          <td>${fmtNum(hours, 0)}</td>
+          <td>${procesoDedicacion(p)}</td>
+          <td class="num">${fmtSoles(monthly)}</td>
+          <td class="num">${fmtSoles(monthly * 12)}</td>
+        </tr>`;
+      })
+      .filter(Boolean);
+
+    breakdownBody.innerHTML = rows.length > 0
+      ? rows.join('')
+      : '<tr><td colspan="6" class="empty">Agrega un proceso para ver el desglose</td></tr>';
+
+    // Insight
+    if (totalMonthly > 0 && totalHours > 0) {
+      insightText.innerHTML = `Tu equipo invierte <strong>${fmtNum(totalHours, 0)} horas al mes</strong> — el <strong>${fmtNum(dedicacion, 1)}%</strong> de su jornada — en procesos manuales. Eso representa <strong>${fmtSoles(totalMonthly)} al mes</strong> en planilla invisible. En un año son <strong>${fmtSoles(totalYearly)}</strong> que podrías redirigir a crecimiento.`;
+    } else {
+      insightText.textContent = 'Completa los datos de tus procesos manuales y te mostramos, en tiempo real, cuánto dinero está perdiendo tu empresa sin que aparezca en ninguna factura.';
+    }
+  }
+
+  function render() {
+    renderProcesses();
+    renderResults();
+  }
+
+  // ----- EVENTS -----
+  processesList.addEventListener('input', (e) => {
+    const t = e.target;
+    if (!t.dataset.field) return;
+    const pId  = parseInt(t.dataset.pid,  10);
+    const rId  = t.dataset.rid ? parseInt(t.dataset.rid, 10) : null;
+    const field = t.dataset.field;
+    const proc = state.processes.find(p => p.id === pId);
+    if (!proc) return;
+    if (rId === null) {
+      proc[field] = t.value;
+    } else {
+      const role = proc.roles.find(r => r.id === rId);
+      if (role) role[field] = t.value;
+    }
+    renderResults();
+  });
+
+  processesList.addEventListener('click', (e) => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.dataset.addRole) {
+      const pId  = parseInt(t.dataset.addRole, 10);
+      const proc = state.processes.find(p => p.id === pId);
+      if (proc) {
+        proc.roles.push(newRole());
+        render();
+      }
+    } else if (t.dataset.removeProcess) {
+      const pId = parseInt(t.dataset.removeProcess, 10);
+      state.processes = state.processes.filter(p => p.id !== pId);
+      if (state.processes.length === 0) state.processes.push(newProcess());
+      render();
+    } else if (t.dataset.removeRole) {
+      const [pIdStr, rIdStr] = t.dataset.removeRole.split(':');
+      const pId       = parseInt(pIdStr, 10);
+      const rIdRemove = parseInt(rIdStr, 10);
+      const proc = state.processes.find(p => p.id === pId);
+      if (proc) {
+        proc.roles = proc.roles.filter(r => r.id !== rIdRemove);
+        if (proc.roles.length === 0) proc.roles.push(newRole());
+        render();
+      }
+    }
+  });
+
+  document.getElementById('add-process').addEventListener('click', () => {
+    state.processes.push(newProcess());
+    render();
+  });
+
+  // ----- INIT -----
+  state.processes.push(newProcess());
+  render();
+
+  // ----- TUTORIAL -----
+  const tutorialSteps = [
+    {
+      title: '👋 Bienvenido a la Calculadora ROI',
+      body: 'Descubre en <strong>3 pasos</strong> cuánto dinero pierde tu empresa en tareas manuales — y cuánto ahorrarías automatizándolas. Toma menos de 2 minutos. <br><br>Los resultados se actualizan <strong>en vivo</strong> mientras completas el formulario.',
+      target: () => document.querySelector('.hero h1'),
+      placement: 'bottom'
+    },
+    {
+      title: 'Paso 1 · Nombra el proceso',
+      body: 'Escribe el nombre de la <strong>tarea manual o repetitiva</strong> que quieres medir. <br><br>Ejemplos:<ul><li>Generar reportes mensuales para gerencia</li><li>Ingresar datos de ventas al sistema</li><li>Conciliar cuentas bancarias</li><li>Responder cotizaciones por correo</li></ul>',
+      target: () => document.querySelector('#processes-list input[data-field="nombre"]'),
+      placement: 'bottom'
+    },
+    {
+      title: 'Paso 2 · Agrega a las personas',
+      body: 'Indica quiénes ejecutan este proceso y cuánto tiempo les toma:<ul><li><strong>Tipo & cantidad:</strong> rol y cuántos empleados participan.</li><li><strong>Sueldo mensual (S/):</strong> sueldo bruto promedio del rol.</li><li><strong>Horas trabajadas:</strong> jornada mensual total (160 = 40 HH/sem · 192 = 48 HH/sem).</li><li><strong>Horas por proyecto:</strong> horas al mes que dedican <em>solo</em> a este proceso.</li></ul>',
+      target: () => document.querySelector('#processes-list .role'),
+      placement: 'right'
+    },
+    {
+      title: 'Paso 3 · Mira el impacto',
+      body: 'Cada tarjeta responde una pregunta distinta:<ul class="intro-list"><li><strong>Costo mensual oculto</strong>Lo que te cuesta este proceso cada mes en planilla invisible (horas × costo/hora).</li><li><strong>Costo anual perdido</strong>El mismo costo proyectado a 12 meses — el tamaño real del problema.</li><li><strong>Equivalente en sueldos</strong>A cuántos sueldos mensuales promedio equivale ese costo anual. Ej: "12 sueldos" = un empleado full-time invisible.</li><li><strong>Con automatización ahorras</strong>Lo que recuperarías al año automatizando (estimado al 70% de eficiencia).</li><li><strong>% jornada en tareas manuales</strong>Qué porcentaje del tiempo productivo de tu equipo se consume en esto.</li></ul>',
+      target: () => document.querySelector('.results .summary-grid'),
+      placement: 'left'
+    },
+    {
+      title: 'Paso 4 · Conversa con un especialista',
+      body: 'Cuando veas el impacto real, <strong>este botón te conecta por WhatsApp</strong> con un especialista de Hannah Lab. Te ayudamos a convertir ese ahorro en una propuesta concreta de automatización.',
+      target: () => document.getElementById('cta-button'),
+      placement: 'top'
+    }
+  ];
+
+  const tut = {
+    overlay:  document.getElementById('tutorial-overlay'),
+    spotlight: document.getElementById('tutorial-spotlight'),
+    tooltip:  document.getElementById('tutorial-tooltip'),
+    title:    document.getElementById('tutorial-title'),
+    body:     document.getElementById('tutorial-body'),
+    counter:  document.getElementById('tutorial-counter'),
+    progress: document.getElementById('tutorial-progress'),
+    prev:     document.getElementById('tutorial-prev'),
+    next:     document.getElementById('tutorial-next'),
+    skip:     document.getElementById('tutorial-skip'),
+    mask:     document.getElementById('tutorial-mask'),
+    index:    0,
+    active:   false
+  };
+
+  // Build progress dots
+  tut.progress.innerHTML = tutorialSteps.map(() => '<span class="dot"></span>').join('');
+
+  function positionTutorial(step, stepIdx) {
+    const el = step.target();
+    if (!el) return;
+
+    const rect = el.getBoundingClientRect();
+    const pad  = 8;
+    const vw   = window.innerWidth;
+    const vh   = window.innerHeight;
+
+    // Scroll element into view if needed
+    const headerH = 80;
+    if (rect.top < headerH || rect.bottom > window.innerHeight - 20) {
+      const absTop  = rect.top + window.scrollY;
+      const centerY = absTop - window.innerHeight / 2 + rect.height / 2;
+      window.scrollTo({ top: Math.max(0, centerY), behavior: 'smooth' });
+      setTimeout(() => positionTutorial(tutorialSteps[tut.index]), 400);
+      return;
+    }
+
+    if (window.innerWidth < 640) {
+      tut.spotlight.style.cssText = `top:${rect.top - pad}px;left:${rect.left - pad}px;width:${rect.width + pad*2}px;height:${rect.height + pad*2}px`;
+      tut.tooltip.style.cssText   = `bottom:16px;left:16px;right:16px;width:auto;top:auto`;
+      return;
+    }
+
+    tut.spotlight.style.top    = (rect.top  - pad) + 'px';
+    tut.spotlight.style.left   = (rect.left - pad) + 'px';
+    tut.spotlight.style.width  = (rect.width  + pad * 2) + 'px';
+    tut.spotlight.style.height = (rect.height + pad * 2) + 'px';
+
+    const tipW = 340;
+    const tipH = tut.tooltip.offsetHeight || 220;
+    const gap  = 18;
+
+    let top, left;
+    const placement  = step.placement || 'bottom';
+    const placements = [placement, 'bottom', 'top', 'right', 'left'];
+    let chosen = placement;
+
+    for (const p of placements) {
+      if (p === 'bottom' && rect.bottom + gap + tipH < vh - 10) { chosen = p; break; }
+      if (p === 'top'    && rect.top - gap - tipH > 10)          { chosen = p; break; }
+      if (p === 'right'  && rect.right  + gap + tipW < vw - 10)  { chosen = p; break; }
+      if (p === 'left'   && rect.left   - gap - tipW > 10)        { chosen = p; break; }
+    }
+
+    if (chosen === 'bottom') {
+      top  = rect.bottom + gap;
+      left = rect.left + rect.width / 2 - tipW / 2;
+    } else if (chosen === 'top') {
+      top  = rect.top - gap - tipH;
+      left = rect.left + rect.width / 2 - tipW / 2;
+    } else if (chosen === 'right') {
+      top  = rect.top + rect.height / 2 - tipH / 2;
+      left = rect.right + gap;
+    } else {
+      top  = rect.top  + rect.height / 2 - tipH / 2;
+      left = rect.left - gap - tipW;
+    }
+
+    left = Math.max(16, Math.min(left, vw - tipW - 16));
+    top  = Math.max(16, Math.min(top,  vh - tipH - 16));
+
+    tut.tooltip.style.top  = top  + 'px';
+    tut.tooltip.style.left = left + 'px';
+  }
+
+  function renderTutorialStep() {
+    const step = tutorialSteps[tut.index];
+    tut.title.textContent   = step.title;
+    tut.body.innerHTML      = step.body;
+    tut.counter.textContent = (tut.index + 1) + ' / ' + tutorialSteps.length;
+
+    tut.progress.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('active', i === tut.index);
+      d.classList.toggle('done',   i < tut.index);
+    });
+
+    tut.prev.disabled   = tut.index === 0;
+    tut.next.textContent = tut.index === tutorialSteps.length - 1 ? '¡Empezar!' : 'Siguiente →';
+
+    positionTutorial(step, tut.index);
+  }
+
+  function openTutorial() {
+    tut.active = true;
+    tut.index  = 0;
+    tut.overlay.classList.add('active');
+    tut.overlay.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(() => renderTutorialStep());
+  }
+
+  function closeTutorial() {
+    tut.active = false;
+    tut.overlay.classList.remove('active');
+    tut.overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  function nextStep() {
+    if (tut.index < tutorialSteps.length - 1) {
+      tut.index++;
+      renderTutorialStep();
+    } else {
+      closeTutorial();
+    }
+  }
+
+  function prevStep() {
+    if (tut.index > 0) {
+      tut.index--;
+      renderTutorialStep();
+    }
+  }
+
+  tut.next.addEventListener('click', nextStep);
+  tut.prev.addEventListener('click', prevStep);
+  tut.skip.addEventListener('click', closeTutorial);
+  tut.mask.addEventListener('click', closeTutorial);
+
+  document.addEventListener('keydown', (e) => {
+    if (!tut.active) return;
+    if (e.key === 'Escape')                       closeTutorial();
+    else if (e.key === 'ArrowRight' || e.key === 'Enter') nextStep();
+    else if (e.key === 'ArrowLeft')               prevStep();
+  });
+
+  window.addEventListener('resize', () => {
+    if (tut.active) positionTutorial(tutorialSteps[tut.index], tut.index);
+  });
+
+  let scrollRaf = null;
+  window.addEventListener('scroll', () => {
+    if (!tut.active) return;
+    if (scrollRaf) cancelAnimationFrame(scrollRaf);
+    tut.spotlight.style.transition = 'none';
+    tut.tooltip.style.transition   = 'none';
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = null;
+      positionTutorial(tutorialSteps[tut.index]);
+    });
+  }, { passive: true });
+
+  document.getElementById('open-tutorial').addEventListener('click', openTutorial);
+
+  // Auto-open on every page load (tutorial always appears)
+  if (document.readyState === 'complete') {
+    setTimeout(openTutorial, 600);
+  } else {
+    window.addEventListener('load', () => setTimeout(openTutorial, 600));
+  }
+</script>
+
+</body>
+</html>
